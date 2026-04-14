@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Sort Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+--bg: #F5F1EA;
+--surface: #FDFAF5;
+--surface2: #EDE9E0;
+--border: #D5CFC2;
+--text: #1A1714;
+--text-muted: #7A7167;
+--text-faint: #A89F94;
+--accent: #2D5016;
+--accent-light: #E8F0DF;
+--accent-mid: #4A7A28;
+--amber: #8B5E00;
+--amber-light: #FFF3D0;
+--red: #7A1F1F;
+--red-light: #FDEAEA;
+--teal: #0F5C5C;
+--teal-light: #E0F0F0;
+--font-display: 'Fraunces', Georgia, serif;
+--font-mono: 'DM Mono', 'Courier New', monospace;
+}
+body {
+font-family: var(--font-mono);
+background: var(--bg);
+color: var(--text);
+min-height: 100vh;
+}
+header {
+background: var(--text);
+color: var(--bg);
+padding: 1.25rem 2rem;
+display: flex;
+align-items: baseline;
+gap: 1.5rem;
+}
+header h1 {
+font-family: var(--font-display);
+font-size: 1.5rem;
+font-weight: 300;
+letter-spacing: -0.01em;
+color: var(--bg);
+}
+header .sub {
+font-size: 0.7rem;
+color: #A89F94;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+}
+header .badge {
+margin-left: auto;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: #A89F94;
+border: 1px solid #3A3632;
+padding: 3px 10px;
+border-radius: 2px;
+}
+.container {
+max-width: 900px;
+margin: 0 auto;
+padding: 2rem 1.5rem 4rem;
+}
+/* Stats */
+.stats {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 1px;
+background: var(--border);
+border: 1px solid var(--border);
+border-radius: 6px;
+overflow: hidden;
+margin-bottom: 2rem;
+}
+.stat { background: var(--surface); padding: 0.9rem 1rem; text-align: center; }
+.stat-label { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.stat-val { font-family: var(--font-display); font-size: 2rem; font-weight: 600; color: var(--text); line-height: 1; }
+.stat-val.highlight { color: var(--accent-mid); }
+/* Arena */
+.arena-wrap {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 1.25rem 1rem 0.75rem;
+margin-bottom: 1rem;
+}
+.pointer-row {
+display: flex;
+gap: 6px;
+justify-content: center;
+height: 22px;
+margin-bottom: 4px;
+}
+.ptr { width: 72px; text-align: center; font-size: 0.75rem; color: var(--text-faint); }
+.ptr.active { color: var(--accent-mid); font-weight: 500; }
+.arena {
+display: flex;
+gap: 6px;
+justify-content: center;
+align-items: flex-end;
+margin-bottom: 0.5rem;
+}
+.box-col { display: flex; flex-direction: column; align-items: center; }
+.weight-label {
+font-size: 0.65rem;
+font-weight: 500;
+color: var(--text-muted);
+height: 18px;
+display: flex;
+align-items: center;
+justify-content: center;
+letter-spacing: 0.04em;
+margin-bottom: 2px;
+}
+.box-img-wrap {
+width: 72px;
+height: 72px;
+cursor: pointer;
+border-radius: 6px;
+overflow: hidden;
+border: 3px solid transparent;
+transition: transform 0.12s ease, border-color 0.12s ease, opacity 0.2s;
+user-select: none;
+flex-shrink: 0;
+}
+.box-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.box-img-wrap:hover:not(.locked):not(.settled) { transform: translateY(-5px); border-color: rgba(0,0,0,0.2); }
+.box-img-wrap.selected { transform: translateY(-8px); border-color: #2D5016; box-shadow: 0 0 0 1px #2D5016; }
+.box-img-wrap.locked { opacity: 0.28; cursor: not-allowed; }
+.box-img-wrap.locked:hover { transform: none; border-color: transparent; }
+.box-img-wrap.settled { opacity: 0.45; cursor: not-allowed; border-bottom: 3px solid var(--accent-mid); }
+.box-img-wrap.settled:hover { transform: none; }
+.pos-row { display: flex; gap: 6px; justify-content: center; }
+.pos-num {
+width: 72px;
+text-align: center;
+font-size: 0.6rem;
+color: var(--text-faint);
+letter-spacing: 0.08em;
+padding: 4px 0 2px;
+border-top: 1px solid var(--border);
+}
+.pos-num.active { color: var(--accent-mid); font-weight: 500; }
+/* Scale comparison area */
+.scale-wrap {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 1.25rem 1.5rem;
+margin-bottom: 1rem;
+min-height: 130px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 10px;
+}
+.scale-idle {
+font-size: 0.78rem;
+color: var(--text-muted);
+text-align: center;
+line-height: 1.7;
+}
+.compare-display {
+display: flex;
+align-items: center;
+gap: 20px;
+}
+.cmp-box {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+}
+.cmp-box img.box-thumb {
+width: 80px;
+height: 80px;
+border-radius: 6px;
+object-fit: cover;
+border: 3px solid var(--border);
+}
+.cmp-box img.box-thumb.heavier { border-color: #C0522A; }
+.cmp-box img.box-thumb.lighter { border-color: var(--accent-mid); }
+.cmp-label {
+font-size: 0.62rem;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(--text-faint);
+}
+.cmp-label.heavier { color: #C0522A; font-weight: 500; }
+.cmp-label.lighter { color: var(--accent-mid); font-weight: 500; }
+.weight-tag {
+font-size: 0.7rem;
+font-weight: 500;
+color: var(--text-muted);
+background: var(--surface2);
+border-radius: 3px;
+padding: 2px 8px;
+border: 1px solid var(--border);
+}
+.weight-tag.revealed { color: var(--text); }
+/* Arrow + scalebar */
+.arrow-col {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 6px;
+min-width: 110px;
+}
+.scalebar-img {
+width: 100px;
+height: auto;
+display: block;
+transition: transform 0.25s ease;
+}
+/* scalebar.png points LEFT (← = left is heavier).
+Flip horizontally when RIGHT is heavier. */
+.scalebar-img.flip-right { transform: scaleX(-1); }
+.arrow-hint {
+font-size: 0.6rem;
+letter-spacing: 0.07em;
+text-transform: uppercase;
+color: var(--text-faint);
+text-align: center;
+line-height: 1.5;
+}
+.arrow-hint.left { color: #C0522A; }
+.arrow-hint.right { color: #C0522A; }
+/* Hint */
+.hint { font-size: 0.72rem; color: var(--text-muted); text-align: center; min-height: 1.4rem; letter-spacing: 0.02em; margin-bottom: 1rem; }
+.hint.warn { color: var(--amber); }
+.hint.good { color: var(--accent-mid); }
+/* Controls */
+.controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+button {
+font-family: var(--font-mono);
+font-size: 0.72rem;
+letter-spacing: 0.06em;
+text-transform: uppercase;
+padding: 8px 18px;
+border-radius: 3px;
+cursor: pointer;
+transition: background 0.1s, transform 0.08s;
+border: 1px solid var(--border);
+background: var(--surface);
+color: var(--text);
+}
+button:hover { background: var(--surface2); }
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.35; cursor: not-allowed; }
+button:disabled:hover { background: var(--surface); transform: none; }
+.btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn-primary:hover { background: #3A3632; }
+.btn-danger { background: var(--red-light); color: var(--red); border-color: #E5C0C0; }
+.btn-danger:hover { background: #FAD8D8; }
+.btn-success { background: var(--accent-light); color: var(--accent); border-color: #C4D9AE; }
+.btn-success:hover { background: #DAECC8; }
+/* Pass banner */
+.pass-banner { text-align: center; margin-bottom: 1rem; }
+.pass-tag { display: inline-block; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 14px; border-radius: 2px; background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+.pass-tag.active-pass { background: var(--accent-light); color: var(--accent); border-color: #C4D9AE; }
+/* Done */
+.done-banner { text-align: center; padding: 1rem; background: var(--accent-light); border: 1px solid #C4D9AE; border-radius: 6px; margin-bottom: 1rem; }
+.done-banner h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 300; color: var(--accent); margin-bottom: 4px; }
+.done-banner p { font-size: 0.72rem; color: var(--accent-mid); letter-spacing: 0.04em; }
+.divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+/* Log */
+.log-header { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 6px; padding-left: 2px; }
+.log-area { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 0.75rem 1rem; max-height: 130px; overflow-y: auto; font-size: 0.7rem; color: var(--text-muted); line-height: 1.8; }
+.log-area::-webkit-scrollbar { width: 4px; }
+.log-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.log-entry { display: flex; gap: 10px; padding: 1px 0; border-bottom: 1px solid var(--surface2); }
+.log-entry:last-child { border-bottom: none; }
+.log-pass { color: var(--text-faint); min-width: 48px; }
+.log-action { color: var(--text); flex: 1; }
+.log-swap { color: var(--red); }
+.log-keep { color: var(--accent-mid); }
+.log-done { color: var(--accent); font-weight: 500; }
+footer { text-align: center; font-size: 0.62rem; color: var(--text-faint); letter-spacing: 0.08em; text-transform: uppercase; padding: 1.5rem 0; border-top: 1px solid var(--border); margin-top: 2rem; }
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Bubble Sort</h1>
+<div class="sub">modelled after <a href="https://www.csfieldguide.org.nz/en/interactives/sorting-algorithms/"> "Scales Interactive"</a></div>
+</div>
+<div class="badge">H2 Computing</div>
+</header>
+
+<div class="container">
+
+<!-- Stats -->
+<div class="stats">
+<div class="stat"><div class="stat-label">Pass</div><div class="stat-val" id="s-pass">1</div></div>
+<div class="stat"><div class="stat-label">Comparisons (this pass)</div><div class="stat-val" id="s-cmp">0</div></div>
+<div class="stat"><div class="stat-label">Swaps (this pass)</div><div class="stat-val" id="s-swap">0</div></div>
+<div class="stat"><div class="stat-label">Total comparisons</div><div class="stat-val highlight" id="s-total">0</div></div>
+</div>
+
+<!-- Arena -->
+<div class="arena-wrap">
+<div class="pointer-row" id="pointers"></div>
+<div class="arena" id="arena"></div>
+<div class="pos-row" id="pos-row"></div>
+</div>
+
+<!-- Comparison / scale -->
+<div class="scale-wrap" id="scale-wrap">
+<div class="scale-idle">Select the box at position <strong id="next-pos">1</strong> to begin comparing.<br>You must compare left → right, one adjacent pair at a time.</div>
+</div>
+
+<!-- Hint -->
+<div class="hint" id="hint">Select position 1 to start.</div>
+
+<!-- Controls -->
+<div class="controls">
+<button class="btn-danger" id="btn-swap" disabled>↕ Swap</button>
+<button class="btn-success" id="btn-keep" disabled>✓ Keep order</button>
+<button class="btn-primary" id="btn-next" disabled>Next pass ›</button>
+<button id="btn-reveal">Show weights</button>
+<button id="btn-reset">↺ Reset</button>
+</div>
+
+<!-- Pass banner -->
+<div class="pass-banner">
+<span class="pass-tag active-pass" id="pass-label">Pass 1 — comparing positions left to right</span>
+</div>
+
+<!-- Done banner -->
+<div class="done-banner" id="done-banner" style="display:none">
+<h2>Sorted!</h2>
+<p id="done-msg"></p>
+</div>
+
+<div class="divider"></div>
+
+<!-- Log -->
+<div class="log-header">Comparison log</div>
+<div class="log-area" id="log">
+<div style="color:var(--text-faint);font-size:0.68rem;">Comparisons will appear here…</div>
+</div>
+</div>
+
+<footer>&nbsp;·&nbsp;Bubble Sort Scales Interactive &nbsp;·&nbsp;</footer>
+
+<script>
+// ── URL parameters ──────────────────────────────────────────────────────────
+const params = new URLSearchParams(window.location.search);
+
+// ?n=  — number of elements, clamped to [4, 8], default 8
+const N = Math.max(4, Math.min(8, parseInt(params.get('n')) || 8));
+
+// ?data= — initial ordering: sorted | reversed | almost | random (default)
+const DATA_MODE = params.get('data') || 'random';
+
+const IMG_PATH = 'img/';
+// All 8 sprite images available; we use only the first N
+const SQUARE_IMGS = [1,2,3,4,5,6,7,8].map(n => IMG_PATH + 'square' + n + '-256px.png');
+const SCALEBAR_SRC = IMG_PATH + 'scalebar.png';
+
+// ── Generate initial order based on ?data= ──────────────────────────────────
+function generateOrder(n) {
+  const sorted = Array.from({length: n}, (_, i) => i + 1); // [1, 2, ..., n]
+
+  if (DATA_MODE === 'sorted') {
+    return sorted.slice();
+  }
+
+  if (DATA_MODE === 'reversed') {
+    return sorted.slice().reverse(); // [n, n-1, ..., 1]
+  }
+
+  if (DATA_MODE === 'almost') {
+    // Start sorted, then do a small number of random adjacent swaps
+    const arr = sorted.slice();
+    const swaps = Math.max(1, Math.floor(n / 4)); // ~2 swaps for N=8
+    for (let s = 0; s < swaps; s++) {
+      const i = Math.floor(Math.random() * (n - 1));
+      [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+    }
+    return arr;
+  }
+
+  // default: 'random' — full Fisher-Yates shuffle
+  const arr = sorted.slice();
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ── State ───────────────────────────────────────────────────────────────────
+let order, imgAssign;
+let pass, cmpInPass, swapInPass, totalCmp;
+let selected, revealed, done, currentPairStart;
+
+function init() {
+  order = generateOrder(N);
+  imgAssign = Array.from({length: N}, (_, i) => i); // imgAssign[pos] = sprite index (0..N-1)
+
+  pass = 1; cmpInPass = 0; swapInPass = 0; totalCmp = 0;
+  selected = null; revealed = false; done = false; currentPairStart = 0;
+
+  document.getElementById('btn-reveal').textContent = 'Show weights';
+  document.getElementById('done-banner').style.display = 'none';
+  document.getElementById('btn-swap').disabled = true;
+  document.getElementById('btn-keep').disabled = true;
+  document.getElementById('btn-next').disabled = true;
+  document.getElementById('log').innerHTML =
+    '<div style="color:var(--text-faint);font-size:0.68rem;">Comparisons will appear here…</div>';
+
+  setPassLabel('Pass 1 — comparing positions left to right', true);
+  updateStats();
+  render();
+  setScaleIdle();
+  setHint('Select position 1 to start.', '');
+}
+
+function render() {
+  const arena = document.getElementById('arena');
+  const posRow = document.getElementById('pos-row');
+  const ptrs = document.getElementById('pointers');
+  arena.innerHTML = '';
+  posRow.innerHTML = '';
+  ptrs.innerHTML = '';
+
+  for (let i = 0; i < N; i++) {
+    const settled = !done && i >= (N - pass + 1);
+    const locked = !done && i < currentPairStart;
+    const isSel = selected === i;
+    const isActivePair = !done && (
+      (selected === null && i === currentPairStart) ||
+      (selected !== null && (i === selected || i === selected + 1))
+    );
+
+    // Pointer
+    const ptr = document.createElement('div');
+    ptr.className = 'ptr' + (isActivePair ? ' active' : '');
+    ptr.textContent = isActivePair ? '▼' : '';
+    ptrs.appendChild(ptr);
+
+    // Column
+    const col = document.createElement('div');
+    col.className = 'box-col';
+
+    // Weight label (shown when revealed)
+    const wlabel = document.createElement('div');
+    wlabel.className = 'weight-label';
+    wlabel.textContent = revealed ? order[i] : '';
+    col.appendChild(wlabel);
+
+    // Box image
+    const wrap = document.createElement('div');
+    wrap.className = 'box-img-wrap'
+      + (isSel ? ' selected' : '')
+      + (locked ? ' locked' : '')
+      + (settled ? ' settled' : '');
+    wrap.dataset.idx = i;
+    wrap.addEventListener('click', () => onBoxClick(i));
+
+    const img = document.createElement('img');
+    img.src = SQUARE_IMGS[imgAssign[i]];
+    img.alt = 'Box ' + (i + 1);
+    wrap.appendChild(img);
+    col.appendChild(wrap);
+    arena.appendChild(col);
+
+    // Position label
+    const pos = document.createElement('div');
+    pos.className = 'pos-num' + (isActivePair ? ' active' : '');
+    pos.textContent = i + 1;
+    posRow.appendChild(pos);
+  }
+}
+
+function onBoxClick(i) {
+  if (done) return;
+  if (i < currentPairStart) {
+    setHint('Already compared! Continue left → right. Select position ' + (currentPairStart + 1) + '.', 'warn');
+    return;
+  }
+  const boundary = N - pass + 1;
+  if (i >= boundary) {
+    setHint('Position ' + (i + 1) + ' is already settled. Move left → right.', 'warn');
+    return;
+  }
+  if (selected === null) {
+    if (i !== currentPairStart) {
+      setHint('Compare in order! Select position ' + (currentPairStart + 1) + ' first.', 'warn');
+      return;
+    }
+    selected = i;
+    render();
+    setHint('Now select position ' + (i + 2) + ' to compare the pair.', '');
+    setScaleWaiting(i);
+  } else {
+    if (i !== selected + 1) {
+      setHint('Only adjacent pairs! Select position ' + (selected + 2) + '.', 'warn');
+      return;
+    }
+    doCompare(selected, i);
+  }
+}
+
+function doCompare(a, b) {
+  cmpInPass++; totalCmp++;
+  updateStats();
+  renderScale(a, b);
+  document.getElementById('btn-swap').disabled = false;
+  document.getElementById('btn-keep').disabled = false;
+  const wA = order[a], wB = order[b];
+  if (wA > wB) setHint('Position ' + (a + 1) + ' is heavier — swap to move it right, or keep.', 'warn');
+  else if (wA < wB) setHint('Position ' + (a + 1) + ' is lighter — keep the current order.', 'good');
+  else setHint('Equal weight — keep order.', '');
+}
+
+function renderScale(a, b) {
+  const wA = order[a], wB = order[b];
+  const heavier = wA > wB ? 'left' : wA < wB ? 'right' : 'equal';
+  const flipClass = heavier === 'right' ? ' flip-right' : '';
+  const arrowHint = heavier === 'left'
+    ? '<div class="arrow-hint left">← points to heavier</div>'
+    : heavier === 'right'
+    ? '<div class="arrow-hint right">points to heavier →</div>'
+    : '<div class="arrow-hint">equal weight</div>';
+  const classA = heavier === 'left' ? 'heavier' : heavier === 'right' ? 'lighter' : '';
+  const classB = heavier === 'right' ? 'heavier' : heavier === 'left' ? 'lighter' : '';
+  const labelA = heavier === 'left' ? 'heavier' : heavier === 'right' ? 'lighter' : 'equal';
+  const labelB = heavier === 'right' ? 'heavier' : heavier === 'left' ? 'lighter' : 'equal';
+  const tagA = revealed
+    ? `<div class="weight-tag revealed">weight ${wA}</div>`
+    : `<div class="weight-tag">pos ${a + 1}</div>`;
+  const tagB = revealed
+    ? `<div class="weight-tag revealed">weight ${wB}</div>`
+    : `<div class="weight-tag">pos ${b + 1}</div>`;
+  document.getElementById('scale-wrap').innerHTML = `
+    <div class="compare-display">
+      <div class="cmp-box">
+        <img class="box-thumb ${classA}" src="${SQUARE_IMGS[imgAssign[a]]}" alt="Position ${a + 1}">
+        <div class="cmp-label ${classA}">${labelA}</div>
+        ${tagA}
+      </div>
+      <div class="arrow-col">
+        <img class="scalebar-img${flipClass}" src="${SCALEBAR_SRC}" alt="scale arrow">
+        ${arrowHint}
+      </div>
+      <div class="cmp-box">
+        <img class="box-thumb ${classB}" src="${SQUARE_IMGS[imgAssign[b]]}" alt="Position ${b + 1}">
+        <div class="cmp-label ${classB}">${labelB}</div>
+        ${tagB}
+      </div>
+    </div>
+  `;
+}
+
+function doSwap() {
+  if (selected === null) return;
+  const a = selected, b = selected + 1;
+  [order[a], order[b]] = [order[b], order[a]];
+  [imgAssign[a], imgAssign[b]] = [imgAssign[b], imgAssign[a]];
+  swapInPass++;
+  addLog(pass, a, b, true, order[a], order[b]);
+  advance(b);
+}
+
+function doKeep() {
+  if (selected === null) return;
+  const a = selected, b = selected + 1;
+  addLog(pass, a, b, false, order[a], order[b]);
+  advance(b);
+}
+
+function advance(b) {
+  const boundary = N - pass;
+  currentPairStart = b;
+  selected = null;
+  updateStats();
+  document.getElementById('btn-swap').disabled = true;
+  document.getElementById('btn-keep').disabled = true;
+  if (currentPairStart >= boundary) {
+    endPass();
+  } else {
+    render();
+    setScaleIdle();
+    setHint('Select position ' + (currentPairStart + 1) + ' to compare next pair.', '');
+  }
+}
+
+function endPass() {
+  const settledPos = N - pass + 1;
+  if (isSorted() || pass >= N - 1) {
+    done = true;
+    render();
+    document.getElementById('scale-wrap').innerHTML = '';
+    document.getElementById('done-banner').style.display = 'block';
+    document.getElementById('done-msg').textContent =
+      'Sorted in ' + pass + ' pass' + (pass > 1 ? 'es' : '') +
+      ' with ' + totalCmp + ' total comparison' + (totalCmp !== 1 ? 's' : '') + '.';
+    setHint('', '');
+    setPassLabel('Complete — all boxes sorted!', false);
+    addLogDone();
+  } else {
+    render();
+    setScaleIdle();
+    setHint('Pass ' + pass + ' done — position ' + settledPos + ' is now settled. Click "Next pass ›".', 'good');
+    setPassLabel('Pass ' + pass + ' complete — ' + swapInPass + ' swap(s). Position ' + settledPos + ' settled.', false);
+    document.getElementById('btn-next').disabled = false;
+  }
+}
+
+function nextPass() {
+  pass++;
+  cmpInPass = 0; swapInPass = 0;
+  currentPairStart = 0; selected = null;
+  document.getElementById('btn-next').disabled = true;
+  updateStats();
+  render();
+  setScaleIdle();
+  setHint('Select position 1 to begin pass ' + pass + '.', '');
+  setPassLabel('Pass ' + pass + ' — comparing positions left to right', true);
+}
+
+function isSorted() {
+  for (let i = 0; i < N - 1; i++) if (order[i] > order[i + 1]) return false;
+  return true;
+}
+
+function addLog(p, a, b, swapped, wA, wB) {
+  const log = document.getElementById('log');
+  if (log.querySelector('div[style]')) log.innerHTML = '';
+  const el = document.createElement('div');
+  el.className = 'log-entry';
+  const detail = revealed ? ' (wt ' + wA + ' & ' + wB + ')' : '';
+  el.innerHTML =
+    `<span class="log-pass">Pass ${p}</span>` +
+    `<span class="log-action">pos ${a + 1} & ${b + 1}${detail}</span>` +
+    `<span class="${swapped ? 'log-swap' : 'log-keep'}">${swapped ? '↕ swapped' : '— kept'}</span>`;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+
+function addLogDone() {
+  const log = document.getElementById('log');
+  const el = document.createElement('div');
+  el.className = 'log-entry';
+  el.innerHTML = `<span class="log-done">✓ Sorted — ${pass} pass${pass > 1 ? 'es' : ''}, ${totalCmp} comparisons total</span>`;
+  log.appendChild(el);
+  log.scrollTop = log.scrollHeight;
+}
+
+function updateStats() {
+  document.getElementById('s-pass').textContent = pass;
+  document.getElementById('s-cmp').textContent = cmpInPass;
+  document.getElementById('s-swap').textContent = swapInPass;
+  document.getElementById('s-total').textContent = totalCmp;
+}
+
+function setScaleIdle() {
+  const p = currentPairStart + 1;
+  document.getElementById('scale-wrap').innerHTML =
+    `<div class="scale-idle">Select the box at position <strong>${p}</strong> to begin comparing.<br>You must compare left → right, one adjacent pair at a time.</div>`;
+  const np = document.getElementById('next-pos');
+  if (np) np.textContent = p;
+}
+
+function setScaleWaiting(a) {
+  document.getElementById('scale-wrap').innerHTML =
+    `<div class="scale-idle">Position ${a + 1} selected. Now select position ${a + 2} to compare.</div>`;
+}
+
+function setHint(msg, type) {
+  const el = document.getElementById('hint');
+  el.textContent = msg;
+  el.className = 'hint' + (type ? ' ' + type : '');
+}
+
+function setPassLabel(msg, active) {
+  const el = document.getElementById('pass-label');
+  el.textContent = msg;
+  el.className = 'pass-tag' + (active ? ' active-pass' : '');
+}
+
+document.getElementById('btn-swap').addEventListener('click', doSwap);
+document.getElementById('btn-keep').addEventListener('click', doKeep);
+document.getElementById('btn-next').addEventListener('click', nextPass);
+document.getElementById('btn-reset').addEventListener('click', init);
+document.getElementById('btn-reveal').addEventListener('click', () => {
+  revealed = !revealed;
+  document.getElementById('btn-reveal').textContent = revealed ? 'Hide weights' : 'Show weights';
+  render();
+  if (selected !== null && selected + 1 < N) renderScale(selected, selected + 1);
+});
+
+init();
+</script>
+</body>
+</html>
